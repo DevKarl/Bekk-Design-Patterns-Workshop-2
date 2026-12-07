@@ -2,8 +2,7 @@
 
 Matkassen er en liten nettbutikk for dagligvarer, skrevet i Kotlin. Koden er ryddig og bruker fem av mønstrene fra presentasjonen: **Singleton, Builder, Facade, Strategy og Observer**.
 
-Nå kommer det nye krav. Oppgaven er å **lese koden og finne ut hvilke mønstre som trengs, hvilket som må bort, og hvorfor**. Dere trenger ikke å kjøre appen. Skisser løsningen på papir, i pseudokode, eller prøv å implementere den hvis dere vil. Bruk gjerne AI til det men lest først om ulike patterns på nett som vi har gått gjennom (og andre nye!)
-og tenk over mulige løsninger selv først.
+Nå kommer det nye krav. Oppgaven er å **lese koden og finne ut hvilke nye mønstre som trengs, hvilket som må bort/byttes, og hvorfor**. Dere skal ikke kjøre appen. Noter ned løsninger på oppgaven i tekst, skisser løsningen på papir, i pseudokode, eller prøv å implementere den hvis dere vil. 
 
 Det finnes ikke én fasit. Flere løsninger kan være gode, og det er dem vi skal diskutere etterpå.
 
@@ -26,9 +25,9 @@ backend/src/main/kotlin/no/bekk/matkassen/
 └── Db.kt                   Databasetilkoblingen                   SINGLETON
 ```
 
-## Et kjøp gjennom koden
+## Hvordan kjøpsflyten fungerer
 
-Start i `app/CheckoutService.kt`. Fasaden gjør dette, i denne rekkefølgen:
+Starter i `app/CheckoutService.kt`. Fasaden gjør dette, i denne rekkefølgen:
 
 1. Henter kunden og varene.
 2. Regner ut prisen med strategiene i `pricing/Pricing.kt`.
@@ -42,12 +41,12 @@ Start i `app/CheckoutService.kt`. Fasaden gjør dette, i denne rekkefølgen:
 
 ### Krav 1: Vipps og Klarna
 
-Kunden skal kunne betale med Stripe (kort, allerede ekisterende), Vipps eller Klarna-faktura, og kassen skal være testbar. Det skal også være enkelt å legge til en ny leverandør senere.
+Kunden skal kunne betale med Stripe (allerede ekisterende), Vipps eller Klarna-faktura. Det skal også være enkelt å legge til en ny leverandør senere.
 
 SDK-ene ligger i `vendor/VendorSdks.kt`. Legg merke til hvor ulike de er: Stripe vil ha cents, Vipps vil ha øre og svarer med et `Map`, og Klarna vil ha kroner og kaster exceptions.
 
-1. `CheckoutService` kaller `StripeBetaling` direkte. Hva blir problemet nå som det kommer flere leverandører? Og hvordan tester man kassen uten å kalle Stripe?
-2. Hvordan kan kassen snakke med tre leverandører med helt ulike API-er, uten å kjenne noen av dem?
+1. Kassen (`CheckoutService`) kaller `StripeBetaling` direkte. Hva blir problemet nå som det kommer flere leverandører(Vipps og Klarna)?
+2. Hvordan kan kassen snakke med tre leverandører med helt ulike API-er, uten å kjenne noen av dem? Hvilke nye patterns blir relevante nå, og hvilke blir mindre relevante?
 3. Hvem bestemmer hvilken leverandør som brukes, og hvor bør det skje?
 4. Hvilket av dagens mønstre passer ikke lenger?
 
